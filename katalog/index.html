@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OSON NASIYA katalog</title>
+<title>OSON SKLAD katalog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: bozor do'koni ishonchi — tez, yorqin, aniq narx
    IDEA: do'kon vitrinasi — har bir tovar o'z polkasida, narx yorlig'i bilan
    PICTURE: pushti vitrina-slayder, haqiqiy tovar suratlari
-   COLOUR and TYPE: OSON NASIYA pushtisi #e80158, oq polkalar, qora matn; Manrope + Inter
+   COLOUR and TYPE: OSON SKLAD pushtisi #e80158, oq polkalar, qora matn; Manrope + Inter
    LAYOUT: header → kategoriyalar → slayder → afzalliklar → katalog → footer */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0d10);--soft:light-dark(#f6f6f8,#18161b);--card:light-dark(#fff,#1b191f);--ink:light-dark(#09090b,#f4f3f6);--mute:light-dark(#6b6b76,#a5a3ad);--line:light-dark(#ececf0,#2a2730);--pink:#e80158;--pinkd:#c4004a;--pinksoft:light-dark(#fff0f5,#2a1320)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -24,9 +24,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--pink);outline-offse
 .top a{text-decoration:none;color:var(--ink);font-weight:600;white-space:nowrap}
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .hd{display:flex;align-items:center;gap:12px;padding-block:12px}
-.logo{height:38px;width:auto;flex:none}.logo.dk{display:none}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo.lt{display:none}:root:not([data-theme=light]) .logo.dk{display:block}}
-:root[data-theme=dark] .logo.lt{display:none}:root[data-theme=dark] .logo.dk{display:block}
+.wm{display:flex;align-items:center;gap:8px;text-decoration:none;flex:none}.wm svg{width:38px;height:38px}.wm span{font:800 22px/1 Manrope,sans-serif;letter-spacing:.01em;display:block}.wm b{color:var(--pink)}.wm small{display:block;font:600 10px/1.3 Inter;color:var(--mute);letter-spacing:.04em;margin-top:3px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--pink);color:#fff;font-weight:700;font-family:Manrope,sans-serif;text-decoration:none;white-space:nowrap}
 .btn:hover{background:var(--pinkd)}.btn.gh{background:var(--soft);color:var(--ink)}.btn.gh:hover{background:var(--line)}
 .search{flex:1;display:flex;border:2px solid var(--pink);border-radius:14px;overflow:hidden;background:var(--card)}
@@ -53,8 +51,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .slide img{width:100%;height:100%;object-fit:cover;display:block}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots button{width:10px;height:10px;border-radius:5px;border:0;background:var(--line);padding:0}.dots button.on{width:26px;background:var(--pink)}
 .side{display:grid;gap:16px}
-.mini{border-radius:20px;padding:20px;background:#121116;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:180px;position:relative;overflow:hidden}
+.mini{border:1px solid var(--line);border-radius:20px;padding:20px;background:#121116;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:180px;position:relative;overflow:hidden}
 .mini h3{margin:8px 0 4px;font-size:20px;line-height:1.15}.mini p{margin:0;font-size:14px;opacity:.75}
+.ombor{background:linear-gradient(180deg,rgba(10,8,14,.1),rgba(10,8,14,.88)),url(ombor.jpg) center 70%/cover}.ombor p{opacity:.9}
 .mini .lk{color:#ff6fa3;font-weight:700;font-size:14px;background:none;border:0;padding:0;text-align:left;min-height:32px}
 .perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0;padding:18px;border-radius:20px;background:var(--pinksoft);border:1px solid color-mix(in srgb,var(--pink) 18%,transparent)}
 .perk{display:flex;gap:12px;align-items:flex-start}.perk svg{flex:none;color:var(--pink);width:26px;height:26px}
@@ -99,15 +98,15 @@ footer a{display:block;text-decoration:none;padding:4px 0;color:#d7d5dc}footer a
 .mbox .x{position:absolute;top:12px;right:12px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;transition:transform .25s;font-weight:600;font-size:14px}.toast.on{transform:translate(-50%,0)}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.perks{grid-template-columns:1fr 1fr}.fg{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.hd{flex-wrap:wrap}.search{order:3;flex-basis:100%}.hd .catbtn,.ic small{display:none}.ic{min-width:48px}.logo{height:30px}.hd .sp{flex:1}
+@media(max-width:600px){.hd{flex-wrap:wrap}.search{order:3;flex-basis:100%}.hd .catbtn,.ic small{display:none}.ic{min-width:48px}.wm span{font-size:19px}.wm small{display:none}.hd .sp{flex:1}
 .slide{grid-template-columns:1fr;min-height:0}.slide figure{max-width:180px;justify-self:center;order:-1}.side{grid-template-columns:1fr}.perks{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pr b{font-size:16px}.card .btn{padding:0 8px;font-size:14px}.mbox{grid-template-columns:1fr}.fg{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="top"><div class="wrap"><span>Maishiy texnika — sklad narxlarida, nasiyaga ham</span><span><a href="tel:+998555004141">+998 55 500 41 41</a></span></div></div>
+<div class="top"><div class="wrap"><span>Toshkent, Eshonguzar — Abu-Saxiy masjidi ro'parasi</span><span><a href="tel:+998555004141">+998 55 500 41 41</a></span></div></div>
 <header><div class="wrap hd">
-  <a href="#" aria-label="Bosh sahifa"><img class="logo lt" src="logo.png" alt="OSON NASIYA"><img class="logo dk" src="logo-dark.png" alt="OSON NASIYA"></a>
+  <a href="#" class="wm" aria-label="OSON SKLAD — bosh sahifa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 11h18l-1.5 16h-15z" fill="#e80158"/><path d="M11.5 11V9a4.5 4.5 0 0 1 9 0v2" fill="none" stroke="#e80158" stroke-width="2.6"/><path d="M12 17.5q4 4 8 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><span><b>OSON</b> SKLAD<small>maishiy texnika ombori</small></span></a>
   <button class="btn catbtn" id="catBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Katalog</button>
   <form class="search" id="sf"><input id="q" type="search" placeholder="Kir yuvish mashinasi, muzlatgich, changyutgich…" aria-label="Qidirish"><button>Qidirish</button></form>
   <span class="sp"></span>
@@ -120,7 +119,7 @@ footer a{display:block;text-decoration:none;padding:4px 0;color:#d7d5dc}footer a
   <section class="hero">
     <div><div class="slides" id="slides"></div><div class="dots" id="dots"></div></div>
     <div class="side">
-      <div class="mini"><div><span class="tag">Kir yuvish mashinalari</span><h3>6 kg dan 12 kg gacha</h3><p>Rulls, LG, Hisense, Immer — rasmiy kafolat bilan.</p></div><button class="lk" data-go="kir">Katalogga o'tish →</button></div>
+      <a class="mini ombor" href="https://maps.app.goo.gl/U1KfR3igFBMeLZyQ8" style="text-decoration:none"><div><span class="tag">Omborimiz</span><h3>Kelib, tovarni ko'rib oling</h3><p>Eshonguzar, Abu-Saxiy masjidi ro'parasi</p></div><span class="lk">Xaritada ochish →</span></a>
       <div class="mini"><div><span class="tag">Chegirmalar</span><h3>15% gacha arzon</h3><p>Changyutgich, dazmol va oshxona texnikasiga.</p></div><button class="lk" data-go="sale">Aksiyalarni ko'rish →</button></div>
     </div>
   </section>
@@ -141,11 +140,11 @@ footer a{display:block;text-decoration:none;padding:4px 0;color:#d7d5dc}footer a
 
 <footer><div class="wrap">
   <div class="fg">
-    <div><img src="logo-dark.png" alt="OSON NASIYA" style="height:34px"><p>Maishiy texnika: kir yuvish mashinalari, muzlatgichlar, konditsionerlar, oshxona texnikasi va changyutgichlar.</p><a href="tel:+998555004141">+998 55 500 41 41</a><a href="https://t.me/oson_nasiya_uz">Telegram: @oson_nasiya_uz</a><a>Toshkent, O'zbekiston</a></div>
+    <div><h4 style="font-size:22px"><span style="color:#ff4d8d">OSON</span> SKLAD</h4><p>Maishiy texnika ombori: kir yuvish mashinalari, muzlatgichlar, konditsionerlar, oshxona texnikasi va changyutgichlar.</p><a href="tel:+998555004141">+998 55 500 41 41</a><a href="https://www.instagram.com/oson_sklad/">Instagram: @oson_sklad</a><a href="https://t.me/osonsklad_toshkent">Telegram: @osonsklad_toshkent</a><a href="https://maps.app.goo.gl/U1KfR3igFBMeLZyQ8">Toshkent, Eshonguzar — Abu-Saxiy masjidi ro'parasi</a></div>
     <div><h4>Katalog</h4><div id="fcat"></div></div>
     <div><h4>Xaridorlarga</h4><a href="#" data-open="fav">Sevimlilar</a><a href="#" data-open="cart">Savat</a><a href="#" data-go="sale">Aksiyalar</a><div class="pay"><span>Click</span><span>Payme</span><span>Uzcard</span><span>Humo</span></div></div>
   </div>
-  <div class="copy">© 2026 OSON NASIYA — Sklad • Savdo. Narxlar o'zgarishi mumkin, aniq narxni operatordan so'rang.</div>
+  <div class="copy">© 2026 OSON SKLAD. Narxlar o'zgarishi mumkin, aniq narxni operatordan so'rang.</div>
 </div></footer>
 
 <div class="ov" id="ov"></div>
@@ -237,7 +236,7 @@ document.addEventListener('click',e=>{
   else if(t.id=='catBtn'){$('#katalog').scrollIntoView({behavior:'smooth'})}
   else if(t.id=='submit'){const f=$('#of');if(!f.reportValidity())return;
     const items=Object.entries(cart).map(([id,n])=>({p:P.find(x=>x.id==id),n}));
-    const txt=`Yangi buyurtma — OSON NASIYA\nIsm: ${$('#oname').value}\nTelefon: ${$('#ophone').value}\nManzil: ${$('#oaddr').value||'—'}\n\n`+items.map(({p,n},i)=>`${i+1}. ${p.name} × ${n} = ${fmt(p.price*n)}`).join('\n')+`\n\nJami: ${fmt(items.reduce((a,x)=>a+x.p.price*x.n,0))}`;
+    const txt=`Yangi buyurtma — OSON SKLAD (katalog)\nIsm: ${$('#oname').value}\nTelefon: ${$('#ophone').value}\nManzil: ${$('#oaddr').value||'—'}\n\n`+items.map(({p,n},i)=>`${i+1}. ${p.name} × ${n} = ${fmt(p.price*n)}`).join('\n')+`\n\nJami: ${fmt(items.reduce((a,x)=>a+x.p.price*x.n,0))}`;
     cart={};save('on_cart',cart);render();drawCart(txt)}
   else if(t.id=='cp'){navigator.clipboard.writeText($('#otext').textContent).then(()=>toast('Nusxa olindi'),()=>toast('Matnni qo\'lda belgilab nusxa oling'))}
   else if(d.close!==undefined||t.id=='ov')closeAll();
