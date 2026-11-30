@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSON NASIYA katalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bozor do'koni ishonchi — tez, yorqin, aniq narx
+   IDEA: do'kon vitrinasi — har bir tovar o'z polkasida, narx yorlig'i bilan
+   PICTURE: pushti vitrina-slayder, haqiqiy tovar suratlari
+   COLOUR and TYPE: OSON NASIYA pushtisi #e80158, oq polkalar, qora matn; Manrope + Inter
+   LAYOUT: header → kategoriyalar → slayder → afzalliklar → katalog → footer */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0d10);--soft:light-dark(#f6f6f8,#18161b);--card:light-dark(#fff,#1b191f);--ink:light-dark(#09090b,#f4f3f6);--mute:light-dark(#6b6b76,#a5a3ad);--line:light-dark(#ececf0,#2a2730);--pink:#e80158;--pinkd:#c4004a;--pinksoft:light-dark(#fff0f5,#2a1320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.m{font-family:Manrope,Inter,sans-serif;letter-spacing:-.01em}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--soft);font-size:13px;color:var(--mute)}.top .wrap{display:flex;justify-content:space-between;gap:12px;padding-block:7px;flex-wrap:wrap}
+.top a{text-decoration:none;color:var(--ink);font-weight:600;white-space:nowrap}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:12px;padding-block:12px}
+.logo{height:38px;width:auto;flex:none}.logo.dk{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo.lt{display:none}:root:not([data-theme=light]) .logo.dk{display:block}}
+:root[data-theme=dark] .logo.lt{display:none}:root[data-theme=dark] .logo.dk{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--pink);color:#fff;font-weight:700;font-family:Manrope,sans-serif;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--pinkd)}.btn.gh{background:var(--soft);color:var(--ink)}.btn.gh:hover{background:var(--line)}
+.search{flex:1;display:flex;border:2px solid var(--pink);border-radius:14px;overflow:hidden;background:var(--card)}
+.search input{flex:1;border:0;background:none;padding:0 14px;min-height:44px;font-size:16px;outline:0}
+.search button{border:0;background:var(--pink);color:#fff;padding:0 18px;font-weight:700}
+.ic{position:relative;display:flex;flex-direction:column;align-items:center;font-size:12px;border:1px solid var(--line);background:var(--card);border-radius:12px;min-width:64px;min-height:48px;padding:4px 8px;justify-content:center}
+.ic b{position:absolute;top:-6px;right:-6px;background:var(--pink);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+.ic b:empty{display:none}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;min-height:40px}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.chip span{opacity:.6;margin-left:6px;font-size:12px}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-top:18px}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:22px;scrollbar-width:none;position:relative}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-height:380px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:20px;padding:clamp(24px,4vw,48px);color:#fff;background:radial-gradient(120% 120% at 85% 20%,#ff4d8d 0,#e80158 35%,#7a0030 100%)}
+.slide:nth-child(2){background:radial-gradient(120% 120% at 85% 20%,#3a3a44 0,#1c1b22 45%,#0b0a0e 100%)}
+.slide:nth-child(3){background:radial-gradient(120% 120% at 85% 20%,#ff8db6 0,#c4004a 50%,#4a001d 100%)}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:5px 10px;border-radius:8px}
+.slide h2{font-size:clamp(28px,3.6vw,46px);line-height:1.05;margin:14px 0 10px;text-wrap:balance}
+.slide p{margin:0 0 20px;opacity:.85;max-width:44ch}
+.slide .btn{background:#fff;color:var(--pink)}
+.slide figure{margin:0;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 24px 50px rgba(0,0,0,.35);transform:rotate(2deg)}
+.slide img{width:100%;height:100%;object-fit:cover;display:block}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots button{width:10px;height:10px;border-radius:5px;border:0;background:var(--line);padding:0}.dots button.on{width:26px;background:var(--pink)}
+.side{display:grid;gap:16px}
+.mini{border-radius:20px;padding:20px;background:#121116;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:180px;position:relative;overflow:hidden}
+.mini h3{margin:8px 0 4px;font-size:20px;line-height:1.15}.mini p{margin:0;font-size:14px;opacity:.75}
+.mini .lk{color:#ff6fa3;font-weight:700;font-size:14px;background:none;border:0;padding:0;text-align:left;min-height:32px}
+.perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0;padding:18px;border-radius:20px;background:var(--pinksoft);border:1px solid color-mix(in srgb,var(--pink) 18%,transparent)}
+.perk{display:flex;gap:12px;align-items:flex-start}.perk svg{flex:none;color:var(--pink);width:26px;height:26px}
+.perk b{display:block;font-family:Manrope;font-size:15px}.perk small{color:var(--mute);font-size:13px}
+.cath{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:34px 0 12px}
+.cath h2{font-size:clamp(26px,3vw,36px);line-height:1.05;margin:0}.cath p{margin:4px 0 0;color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 14px 30px rgba(232,1,88,.12);transform:translateY(-2px)}
+.ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft);border:0;padding:0;display:block;width:100%}
+.phb{all:unset;cursor:pointer;display:block;width:100%;height:100%}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.disc{position:absolute;top:8px;left:8px;background:var(--pink);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px}
+.fav{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#333;display:grid;place-items:center}
+.fav.on{color:var(--pink)}.fav.on svg{fill:currentColor}
+.ct{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;margin:10px 4px 2px}
+.nm{font-family:Manrope;font-weight:700;font-size:15px;line-height:1.3;margin:0 4px;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:none;border:0;padding:0;text-align:left}
+.pr{margin:8px 4px 10px;margin-top:auto;padding-top:8px}.pr s{display:block;color:var(--mute);font-size:13px}.pr b{font-family:Manrope;font-size:19px;white-space:nowrap}
+.card .btn{width:100%}.card .btn.in{background:var(--ink);color:var(--bg)}
+.empty{grid-column:1/-1;text-align:center;padding:50px 10px;color:var(--mute)}
+footer{background:#0b0a0e;color:#d7d5dc;padding:40px 0 24px;font-size:14px}
+.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}footer h4{color:#fff;font-family:Manrope;margin:0 0 10px}
+footer a{display:block;text-decoration:none;padding:4px 0;color:#d7d5dc}footer a:hover{color:#ff6fa3}
+.pay{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.pay span{border:1px solid #333;border-radius:8px;padding:4px 10px;font-size:12px}
+.copy{border-top:1px solid #2a2730;margin-top:28px;padding-top:16px;font-size:13px;color:#8b8893}
+.ov{position:fixed;inset:0;background:rgba(10,8,12,.55);z-index:40;display:none}.ov.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}.dh h3{margin:0;font-size:20px}
+.x{width:44px;height:44px;border-radius:12px;border:0;background:var(--soft);font-size:22px}
+.db{flex:1;overflow:auto;padding:14px 18px}.df{border-top:1px solid var(--line);padding:14px 18px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row img{width:64px;height:64px;border-radius:10px;object-fit:cover}.row .n{font-weight:600;font-size:14px;line-height:1.3}
+.qty{display:flex;align-items:center;gap:4px;margin-top:6px}.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.tot{display:flex;justify-content:space-between;font-family:Manrope;font-weight:800;font-size:20px;margin-bottom:12px}
+.f label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}.f input,.f textarea{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}
+.ok{background:var(--pinksoft);border-radius:14px;padding:14px;font-size:14px}.ok pre{white-space:pre-wrap;font:13px/1.45 Inter;margin:10px 0}
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px}.modal.on{display:grid}
+.mbox{background:var(--bg);border-radius:22px;max-width:860px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding:20px;position:relative}
+.mbox img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px}.mbox h3{font-size:24px;line-height:1.15;margin:6px 0 12px}
+.mbox .x{position:absolute;top:12px;right:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;transition:transform .25s;font-weight:600;font-size:14px}.toast.on{transform:translate(-50%,0)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.perks{grid-template-columns:1fr 1fr}.fg{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.hd{flex-wrap:wrap}.search{order:3;flex-basis:100%}.hd .catbtn,.ic small{display:none}.ic{min-width:48px}.logo{height:30px}.hd .sp{flex:1}
+.slide{grid-template-columns:1fr;min-height:0}.slide figure{max-width:180px;justify-self:center;order:-1}.side{grid-template-columns:1fr}.perks{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pr b{font-size:16px}.card .btn{padding:0 8px;font-size:14px}.mbox{grid-template-columns:1fr}.fg{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><span>Maishiy texnika — sklad narxlarida, nasiyaga ham</span><span><a href="tel:+998555004141">+998 55 500 41 41</a></span></div></div>
+<header><div class="wrap hd">
+  <a href="#" aria-label="Bosh sahifa"><img class="logo lt" src="logo.png" alt="OSON NASIYA"><img class="logo dk" src="logo-dark.png" alt="OSON NASIYA"></a>
+  <button class="btn catbtn" id="catBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Katalog</button>
+  <form class="search" id="sf"><input id="q" type="search" placeholder="Kir yuvish mashinasi, muzlatgich, changyutgich…" aria-label="Qidirish"><button>Qidirish</button></form>
+  <span class="sp"></span>
+  <button class="ic" id="favBtn" aria-label="Sevimlilar"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg><small>Sevimlilar</small><b id="favN"></b></button>
+  <button class="ic" id="cartBtn" aria-label="Savat"><svg class="i" viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><small>Savat</small><b id="cartN"></b></button>
+</div>
+<div class="wrap"><div class="chips" id="chips"></div></div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div><div class="slides" id="slides"></div><div class="dots" id="dots"></div></div>
+    <div class="side">
+      <div class="mini"><div><span class="tag">Kir yuvish mashinalari</span><h3>6 kg dan 12 kg gacha</h3><p>Rulls, LG, Hisense, Immer — rasmiy kafolat bilan.</p></div><button class="lk" data-go="kir">Katalogga o'tish →</button></div>
+      <div class="mini"><div><span class="tag">Chegirmalar</span><h3>15% gacha arzon</h3><p>Changyutgich, dazmol va oshxona texnikasiga.</p></div><button class="lk" data-go="sale">Aksiyalarni ko'rish →</button></div>
+    </div>
+  </section>
+
+  <section class="perks">
+    <div class="perk"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><div><b>Tezkor yetkazish</b><small>Toshkent va viloyatlarga</small></div></div>
+    <div class="perk"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b>Original kafolat</b><small>Ishlab chiqaruvchi kafolati</small></div></div>
+    <div class="perk"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><div><b>Naqd, karta, nasiya</b><small>Click, Payme, Uzcard, Humo</small></div></div>
+    <div class="perk"><svg class="i" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><div><b>Operator maslahati</b><small>Qo'ng'iroq qiling — tanlashga yordam beramiz</small></div></div>
+  </section>
+
+  <section id="katalog">
+    <div class="cath"><div><h2 id="ttl">Barcha mahsulotlar</h2><p id="cnt"></p></div>
+      <div class="tools"><select id="sort" aria-label="Saralash"><option value="">Saralash: ommabop</option><option value="asc">Arzonidan qimmatiga</option><option value="desc">Qimmatidan arzoniga</option><option value="disc">Eng katta chegirma</option></select></div></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <div class="fg">
+    <div><img src="logo-dark.png" alt="OSON NASIYA" style="height:34px"><p>Maishiy texnika: kir yuvish mashinalari, muzlatgichlar, konditsionerlar, oshxona texnikasi va changyutgichlar.</p><a href="tel:+998555004141">+998 55 500 41 41</a><a href="https://t.me/oson_nasiya_uz">Telegram: @oson_nasiya_uz</a><a>Toshkent, O'zbekiston</a></div>
+    <div><h4>Katalog</h4><div id="fcat"></div></div>
+    <div><h4>Xaridorlarga</h4><a href="#" data-open="fav">Sevimlilar</a><a href="#" data-open="cart">Savat</a><a href="#" data-go="sale">Aksiyalar</a><div class="pay"><span>Click</span><span>Payme</span><span>Uzcard</span><span>Humo</span></div></div>
+  </div>
+  <div class="copy">© 2026 OSON NASIYA — Sklad • Savdo. Narxlar o'zgarishi mumkin, aniq narxni operatordan so'rang.</div>
+</div></footer>
+
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="drawer" aria-label="Savat"><div class="dh"><h3 id="dTitle">Savat</h3><button class="x" data-close aria-label="Yopish">×</button></div><div class="db" id="dBody"></div><div class="df" id="dFoot"></div></aside>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const CATS={kir:'Kir yuvish mashinalari',muz:'Muzlatgichlar',kond:'Konditsionerlar & iqlim',osh:'Oshxona texnikasi',chang:'Changyutgich & dazmollar'};
+const RAW=[[1,"osh","Immer 90 tali Gaz Plita",4690250,5391092],[2,"chang","Snappro Bohn V18 Simsiz Changyutgich (40000 Pa)",1285000,1460227],[3,"osh","Ziffler Suv Kuleri",963750,0],[4,"chang","Hitachi CV-960F Changyutgich (2200W, 21L)",1991750,2213056],[5,"kir","10kg Avtomat Kir Yuvish Mashinasi",5782500,0],[6,"chang","Tefal X-trem Power Changyutgich",3212500,3779412],[7,"chang","Duvel M7 Vertikal Bug‘li Dazmol (2450W)",1991750,0],[8,"chang","Philips 7000 Series Changyutgich (1800W)",2827000,3212500],[9,"kir","LG 8kg Avtomat Kir Yuvish Mashinasi",5589750,6351989],[10,"muz","7TECH Series Gold Morozilnik (249 litr)",3019750,0],[11,"chang","Ciklon Konteynerli Changyutgich",1092250,0],[12,"kir","RULLS kir yuvish mashinasi 🧺 🔹 8 kg sig‘im",2557150,3008412],[13,"kir","Immer 8kg Avtomat Kir Yuvish Mashinasi",2698500,0],[14,"osh","Ziffler Idish Yuvish Mashinasi (Posudomoyka)",4112000,4568889],[15,"muz","Immer 4-Eshikli Total No Frost Muzlatgich (185×75 sm)",5898150,6858314],[16,"osh","Immer 60 tali Gaz Plita",2698500,0],[17,"osh","Beston Mikroto‘lqinli Pech",771000,856667],[18,"kir","Hisense 7kg Avtomat Kir Yuvish Mashinasi",3276750,0],[19,"chang","Bosch AquaWash & Clean Serie 4 Changyutgich (2100W)",4497500,5110795],[20,"chang","Avalon AVL-VCC 4135 Simsiz Changyutgich (400W)",2955500,0],[21,"osh","Goodwell Choynakli Sensorli Suv Kuleri",2184500,0],[22,"chang","Tefal XL Bug‘li Dazmol (Bordo)",925200,1088471],[23,"kond","Dyson Humidify+Cool PH2 De-NOx Havo Tozalagich",10280000,11422222],[24,"chang","Bohn Performer Cleaning 2v1 Yuvuvchi Changyutgich (800W)",2248750,0],[25,"muz","Artel Vitrina Muzlatgich (380 litr)",5782500,6425000],[26,"kir","7kg Avtomat Kir Yuvish Mashinasi",2827000,0],[27,"chang","Beston Silent Air Changyutgich (5L, 2200W)",1799000,0],[28,"chang","Samsung 2000W Ko‘k-Qora Changyutgich",1606250,0],[29,"chang","Sonifer SF-9093 Qo‘l Bug‘li Dazmoli (1500W)",321250,0],[30,"chang","Midea X6 Simsiz Yuvuvchi Changyutgich",2120250,2409375],[31,"chang","Bosch AquaWash & Clean Serie 4 Komplekt (2100W)",4497500,0],[32,"kir","LG ThinQ 8 kg Avtomat Kir Yuvish Mashinasi",5525500,6139444],[33,"kond","Midea Ultratovushli Havo Namlagich",449750,0],[34,"chang","Tefal Puregliss Micro Calc Bug‘li Dazmol",989450,0],[35,"kond","AUX ASW-H12A4/QDR Split Konditsioner (12/18 BTU)",3790750,4307670],[36,"kir","Rulls 10 kg Avtomat Kir Yuvish Mashinasi",3533750,3926389],[37,"chang","Snappro V18 Simsiz Changyutgich (To‘liq To‘plam)",1413500,0],[38,"chang","Philips Azur 7000 Series Bug‘li Dazmol (Yashil)",771000,0],[39,"chang","Philips Azur 7000 Series Bug‘li Dazmol (Ko‘k)",771000,0],[40,"chang","Samsung 2000W Ko‘k Changyutgich",1542000,0],[41,"chang","Samsung Twin Chamber Qora Changyutgich",2120250,0],[42,"muz","Avangard Morozilnik (200 litr)",3276750,3640833],[43,"kir","8.5 kg Avtomat Kir Yuvish Mashinasi",5127150,0],[44,"kir","10.5 kg Avtomat Kir Yuvish Mashinasi",4497500,0]];
+const P=RAW.map(([id,cat,name,price,old])=>({id,cat,name,price,old,img:'img/p'+id+'.jpg',d:old?Math.round((1-price/old)*100):0}));
+const PHONE='+998 55 500 41 41';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('ru-RU').replace(/,/g,' ')+" so'm";
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cart=load('on_cart',{}),favs=load('on_fav',[]),cat='all',q='',view='all';
+const ico={heart:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>',cart:'<svg class="i" viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.5"/></svg>'};
+
+function chips(){
+  const list=[['all','Barchasi',P.length],['sale','Aksiyalar',P.filter(p=>p.d).length],...Object.entries(CATS).map(([k,v])=>[k,v,P.filter(p=>p.cat==k).length])];
+  $('#chips').innerHTML=list.map(([k,v,n])=>`<button class="chip${cat==k?' on':''}" data-go="${k}">${esc(v)}<span>${n}</span></button>`).join('');
+  $('#fcat').innerHTML=Object.entries(CATS).map(([k,v])=>`<a href="#katalog" data-go="${k}">${esc(v)}</a>`).join('');
+}
+function list(){
+  let r=P.filter(p=>(cat=='all'||(cat=='sale'?p.d:p.cat==cat))&&(view!='fav'||favs.includes(p.id))&&(!q||p.name.toLowerCase().includes(q)));
+  const s=$('#sort').value;
+  if(s=='asc')r.sort((a,b)=>a.price-b.price);if(s=='desc')r.sort((a,b)=>b.price-a.price);if(s=='disc')r.sort((a,b)=>b.d-a.d);
+  return r;
+}
+function card(p){
+  const inC=cart[p.id];
+  return `<article class="card"><div class="ph"><button class="phb" data-view="${p.id}" aria-label="${esc(p.name)}"><img loading="lazy" src="${p.img}" alt=""></button>${p.d?`<span class="disc">-${p.d}%</span>`:''}
+  <button class="fav${favs.includes(p.id)?' on':''}" data-fav="${p.id}" aria-label="Sevimlilarga">${ico.heart}</button></div>
+  <div class="ct">${esc(CATS[p.cat]||'')}</div><button class="nm" data-view="${p.id}">${esc(p.name)}</button>
+  <div class="pr">${p.old?`<s>${fmt(p.old)}</s>`:''}<b>${fmt(p.price)}</b></div>
+  <button class="btn${inC?' in':''}" data-add="${p.id}">${ico.cart}${inC?'Savatda ('+inC+')':'Savatga'}</button></article>`;
+}
+function render(){
+  const r=list();
+  $('#ttl').textContent=view=='fav'?'Sevimlilar':q?`"${q}" bo'yicha qidiruv`:cat=='all'?'Barcha mahsulotlar':cat=='sale'?'Aksiyadagi mahsulotlar':CATS[cat];
+  $('#cnt').textContent=`Jami ${r.length} ta mahsulot`;
+  $('#grid').innerHTML=r.length?r.map(card).join(''):`<div class="empty">${view=='fav'?'Siz hali hech narsani sevimlilarga qo\'shmadingiz.':'Mahsulot topilmadi. Boshqa so\'z bilan qidirib ko\'ring.'}<br><br><button class="btn gh" data-go="all">Barcha mahsulotlar</button></div>`;
+  const n=Object.values(cart).reduce((a,b)=>a+b,0);
+  $('#cartN').textContent=n||'';$('#favN').textContent=favs.length||'';
+  chips();
+}
+function slides(){
+  const S=[[15,'No Frost','Zamonaviy muzlatgichlar','Ikki kamerali, vitrina va morozilniklar — hamyonbop narxlarda.','muz'],[9,'Avtomat & inverter','Kir yuvish mashinalari','LG, Rulls, Hisense va Immer — 7 kg dan 10.5 kg gacha.','kir'],[8,'Simsiz va kuchli','Changyutgich va dazmollar','Bosch, Philips, Tefal, Samsung — 15% gacha chegirma.','chang']];
+  $('#slides').innerHTML=S.map(([id,t,h,p,g])=>`<div class="slide"><div><span class="tag">${t}</span><h2>${h}</h2><p>${p}</p><button class="btn" data-go="${g}">Katalogga o'tish →</button></div><figure><img src="img/p${id}.jpg" alt=""></figure></div>`).join('');
+  $('#dots').innerHTML=S.map((_,i)=>`<button aria-label="${i+1}-slayd" data-dot="${i}"></button>`).join('');
+  const el=$('#slides'),sync=()=>{const i=Math.round(el.scrollLeft/el.clientWidth);document.querySelectorAll('#dots button').forEach((b,j)=>b.classList.toggle('on',i==j))};
+  el.addEventListener('scroll',sync,{passive:true});sync();
+  let i=0;const auto=setInterval(()=>{if(document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return;i=(Math.round(el.scrollLeft/el.clientWidth)+1)%S.length;el.scrollTo({left:i*el.clientWidth,behavior:'smooth'})},5000);
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+function open(id){$(id).classList.add('on');$('#ov').classList.add('on')}
+function closeAll(){['#drawer','#modal','#ov'].forEach(s=>$(s).classList.remove('on'))}
+function drawCart(done){
+  const items=Object.entries(cart).map(([id,n])=>({p:P.find(x=>x.id==id),n})).filter(x=>x.p);
+  const sum=items.reduce((a,x)=>a+x.p.price*x.n,0);
+  $('#dTitle').textContent='Savat';
+  if(done){$('#dBody').innerHTML=`<div class="ok"><b>Buyurtma matni tayyor.</b> Uni nusxalab operatorga Telegram orqali yuboring yoki ${esc(PHONE)} raqamiga qo'ng'iroq qiling.<pre id="otext">${esc(done)}</pre><button class="btn" id="cp">Nusxa olish</button></div>`;$('#dFoot').innerHTML=`<a class="btn" style="width:100%" href="tel:+998555004141">Qo'ng'iroq: ${esc(PHONE)}</a>`;return}
+  if(!items.length){$('#dBody').innerHTML='<div class="empty">Savatchangiz bo\'sh.<br><br><button class="btn" data-close>Katalogga qaytish</button></div>';$('#dFoot').innerHTML='';return}
+  $('#dBody').innerHTML=items.map(({p,n})=>`<div class="row"><img src="${p.img}" alt=""><div><div class="n">${esc(p.name)}</div><div class="qty"><button data-q="${p.id}" data-d="-1" aria-label="Kamaytirish">−</button><span style="min-width:24px;text-align:center">${n}</span><button data-q="${p.id}" data-d="1" aria-label="Ko'paytirish">+</button></div></div><b class="m" style="white-space:nowrap;font-size:14px">${fmt(p.price*n)}</b></div>`).join('')+
+  `<form class="f" id="of"><label for="oname">Ismingiz</label><input id="oname" required autocomplete="name"><label for="ophone">Telefon raqamingiz</label><input id="ophone" required type="tel" placeholder="+998 __ ___ __ __" autocomplete="tel"><label for="oaddr">Manzil (ixtiyoriy)</label><textarea id="oaddr" rows="2"></textarea></form>`;
+  $('#dFoot').innerHTML=`<div class="tot"><span>Jami</span><span>${fmt(sum)}</span></div><button class="btn" style="width:100%" id="submit">Buyurtmani rasmiylashtirish</button>`;
+}
+function viewP(id){
+  const p=P.find(x=>x.id==id);
+  $('#mbox').innerHTML=`<button class="x" data-close aria-label="Yopish">×</button><img src="${p.img}" alt=""><div><div class="ct" style="margin:0">${esc(CATS[p.cat])}</div><h3>${esc(p.name)}</h3><div class="pr" style="margin:0 0 16px">${p.old?`<s>${fmt(p.old)}</s>`:''}<b style="font-size:28px">${fmt(p.price)}</b>${p.d?` <span class="disc" style="position:static">-${p.d}%</span>`:''}</div>
+  <p style="color:var(--mute);font-size:15px">Rasmiy kafolat, tezkor yetkazib berish. Naqd, karta yoki nasiyaga xarid qilish mumkin — shartlarni operatordan so'rang.</p>
+  <div style="display:grid;gap:8px"><button class="btn" data-add="${p.id}">${ico.cart}Savatga qo'shish</button><a class="btn gh" href="tel:+998555004141">Qo'ng'iroq: ${esc(PHONE)}</a></div></div>`;
+  open('#modal');
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go],[data-add],[data-fav],[data-view],[data-close],[data-q],[data-dot],[data-open],#cartBtn,#favBtn,#catBtn,#submit,#cp,#ov');if(!t)return;
+  const d=t.dataset;
+  if(d.go){e.preventDefault();cat=d.go;view='all';q='';$('#q').value='';closeAll();render();$('#katalog').scrollIntoView({behavior:'smooth'})}
+  else if(d.add){cart[d.add]=(cart[d.add]||0)+1;save('on_cart',cart);render();toast('Savatga qo\'shildi');if($('#drawer').classList.contains('on'))drawCart()}
+  else if(d.fav){const id=+d.fav;favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];save('on_fav',favs);render();toast(favs.includes(id)?'Sevimlilarga qo\'shildi':'Sevimlilardan olindi')}
+  else if(d.view)viewP(+d.view);
+  else if(d.q){cart[d.q]=(cart[d.q]||0)+(+d.d);if(cart[d.q]<=0)delete cart[d.q];save('on_cart',cart);render();drawCart()}
+  else if(d.dot){const el=$('#slides');el.scrollTo({left:d.dot*el.clientWidth,behavior:'smooth'})}
+  else if(t.id=='cartBtn'||d.open=='cart'){e.preventDefault();drawCart();open('#drawer')}
+  else if(t.id=='favBtn'||d.open=='fav'){e.preventDefault();view=view=='fav'?'all':'fav';cat='all';render();$('#katalog').scrollIntoView({behavior:'smooth'})}
+  else if(t.id=='catBtn'){$('#katalog').scrollIntoView({behavior:'smooth'})}
+  else if(t.id=='submit'){const f=$('#of');if(!f.reportValidity())return;
+    const items=Object.entries(cart).map(([id,n])=>({p:P.find(x=>x.id==id),n}));
+    const txt=`Yangi buyurtma — OSON NASIYA\nIsm: ${$('#oname').value}\nTelefon: ${$('#ophone').value}\nManzil: ${$('#oaddr').value||'—'}\n\n`+items.map(({p,n},i)=>`${i+1}. ${p.name} × ${n} = ${fmt(p.price*n)}`).join('\n')+`\n\nJami: ${fmt(items.reduce((a,x)=>a+x.p.price*x.n,0))}`;
+    cart={};save('on_cart',cart);render();drawCart(txt)}
+  else if(t.id=='cp'){navigator.clipboard.writeText($('#otext').textContent).then(()=>toast('Nusxa olindi'),()=>toast('Matnni qo\'lda belgilab nusxa oling'))}
+  else if(d.close!==undefined||t.id=='ov')closeAll();
+});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();q=$('#q').value.trim().toLowerCase();cat='all';view='all';render();$('#katalog').scrollIntoView({behavior:'smooth'})});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('#sort').addEventListener('change',render);
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeAll();const el=$('#slides');if(e.target.tagName!='INPUT'&&(e.key=='ArrowRight'||e.key=='ArrowLeft'))el.scrollBy({left:(e.key=='ArrowRight'?1:-1)*el.clientWidth,behavior:'smooth'})});
+slides();render();
+}
+</script>
+</body>
+</html>
