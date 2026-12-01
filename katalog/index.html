@@ -108,6 +108,15 @@ footer a{display:block;text-decoration:none;padding:4px 0;color:#d7d5dc}footer a
 .desc{font-size:15px;white-space:pre-line}.specs{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.specs th{text-align:left;font-weight:500;color:var(--mute);padding:6px 10px 6px 0;border-bottom:1px solid var(--line);width:45%}.specs td{padding:6px 0;border-bottom:1px solid var(--line)}
 .quick{background:var(--soft);border-radius:14px;padding:12px;display:grid;gap:8px}.quick input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}
 .f select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}.fine{font-size:12.5px;color:var(--mute);margin:8px 0 0;text-align:center}.btn:disabled{opacity:.6;cursor:wait}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;aspect-ratio:1;box-sizing:border-box;padding:12px;text-align:center;background:linear-gradient(150deg,hsl(var(--h) 55% 96%),hsl(var(--h) 45% 86%));color:hsl(var(--h) 45% 22%)}
+.tile b{font-family:Manrope;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.tile span{font-family:Manrope;font-weight:800;font-size:17px;line-height:1.2}
+.tile.big{border-radius:16px}.tile.big b{font-size:16px}.tile.big span{font-size:28px}
+.row .tile{width:64px;height:64px;border-radius:10px;padding:4px}.row .tile b{font-size:8px}.row .tile span{font-size:10px}
+.dan{font-size:13px;font-weight:600;color:var(--mute)}
+.opts{display:grid;gap:10px;margin:4px 0 14px}.optg>span{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:6px}.optg>div{display:flex;flex-wrap:wrap;gap:6px}
+.opt{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;cursor:pointer}
+.opt.on{border-color:var(--pink);background:var(--pinksoft);color:var(--pink)}.opt.na{opacity:.45}
+#madd:disabled{opacity:.5;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -180,12 +189,21 @@ function fromApi(d){
   const cn={};(d.categories||[]).forEach(c=>cn[c.id]=c.name);CATS=(d.categories||[]).map(c=>c.name);
   NAS=d.nasiya||[];if(d.phone)PHONE=d.phone.replace(/^\+?998(\d{2})(\d{3})(\d{2})(\d{2})$/,'+998 $1 $2 $3 $4');
   P=(d.products||[]).map(p=>({id:p.id,cat:cn[p.category_id]||'',name:p.name,brand:p.brand,price:p.price,old:p.old_price,d:p.discount,
-    imgs:p.images.map(i=>i.src),thumb:(p.images[0]||{}).thumb||'',stock:p.in_stock,pop:p.popular,desc:p.description,specs:p.specs||[],video:p.video_url}));
+    imgs:p.images.map(i=>i.src),thumb:(p.images[0]||{}).thumb||'',stock:p.in_stock,pop:p.popular,desc:p.description,specs:p.specs||[],video:p.video_url,
+    opts:p.options||[],vars:p.variants||[]}));
 }
 function fromLocal(){
   CATS=Object.values(OLD);
-  P=RAW.map(([id,c,name,price,old])=>({id,cat:OLD[c],name,brand:'',price,old,d:old?Math.round((1-price/old)*100):0,imgs:['img/p'+id+'.jpg'],thumb:'img/p'+id+'.jpg',stock:true,pop:id<=8,desc:'',specs:[],video:''}));
+  P=RAW.map(([id,c,name,price,old])=>({id,cat:OLD[c],name,brand:'',price,old,d:old?Math.round((1-price/old)*100):0,imgs:['img/p'+id+'.jpg'],thumb:'img/p'+id+'.jpg',stock:true,pop:id<=8,desc:'',specs:[],video:'',opts:[],vars:[]}));
 }
+const HUE=b=>{let h=0;for(const c of (b||'?'))h=(h*31+c.charCodeAt(0))%360;return h};
+function tile(p,big){const b=p.brand||p.name.split(' ')[0],m=p.name.replace(new RegExp('^'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*','i'),'')||p.name;
+  return `<span class="tile${big?' big':''}" style="--h:${HUE(b)}"><b>${esc(b)}</b><span>${esc(m)}</span></span>`}
+const pic=(p,big)=>(big?p.imgs[0]:p.thumb)?`<img ${big?'id="mimg"':'loading="lazy"'} src="${esc(big?p.imgs[0]:p.thumb)}" alt="">`:tile(p,big);
+const ckey=(id,vi)=>vi==null?String(id):id+':'+vi;
+function cline(key){const [id,vi]=String(key).split(':');const p=P.find(x=>x.id==id);if(!p)return null;
+  const v=vi!=null&&p.vars.length?p.vars[+vi]:null;if(p.vars.length&&!v)return null;
+  return {p,v,vi:v?+vi:null,price:v?v.price:p.price,title:v?p.name+' ('+Object.values(v.opts).join(' · ')+')':p.name}}
 function track(id,kind){if(LIVE)try{fetch(API+'/api/catalog/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,kind}),keepalive:true})}catch(e){}}
 const monthly=(p,t)=>p.price*(1+t.percent/100)/t.months;
 const best=p=>NAS.length?NAS[NAS.length-1]:null;
@@ -204,19 +222,19 @@ function list(){
   return r;
 }
 function card(p){
-  const inC=cart[p.id],t=best(p);
-  return `<article class="card${p.stock?'':' out'}"><div class="ph"><button class="phb" data-view="${p.id}" aria-label="${esc(p.name)}">${p.thumb?`<img loading="lazy" src="${esc(p.thumb)}" alt="">`:''}</button>${p.d?`<span class="disc">-${p.d}%</span>`:''}${p.stock?'':'<span class="soldout">Tugagan</span>'}
+  const inC=cart[p.vars.length===1?ckey(p.id,0):p.id],t=best(p);
+  return `<article class="card${p.stock?'':' out'}"><div class="ph"><button class="phb" data-view="${p.id}" aria-label="${esc(p.name)}">${pic(p)}</button>${p.d?`<span class="disc">-${p.d}%</span>`:''}${p.stock?'':'<span class="soldout">Tugagan</span>'}
   <button class="fav${favs.includes(p.id)?' on':''}" data-fav="${p.id}" aria-label="Sevimlilarga">${ico.heart}</button></div>
   <div class="ct">${esc(p.cat)}</div><button class="nm" data-view="${p.id}">${esc(p.name)}</button>
-  <div class="pr">${p.old?`<s>${fmt(p.old)}</s>`:''}<b>${fmt(p.price)}</b>${t?`<small class="nas">${t.months} oyga: oyiga ${fmt(monthly(p,t))}</small>`:''}</div>
-  ${p.stock?`<button class="btn${inC?' in':''}" data-add="${p.id}">${ico.cart}${inC?'Savatda ('+inC+')':'Savatga'}</button>`:`<a class="btn gh" href="${telHref()}">So'rash</a>`}</article>`;
+  <div class="pr">${p.old?`<s>${fmt(p.old)}</s>`:''}<b>${fmt(p.price)}${p.vars.length>1?' <small class="dan">dan</small>':''}</b>${t?`<small class="nas">${t.months} oyga: oyiga ${fmt(monthly(p,t))}</small>`:''}</div>
+  ${!p.stock?`<a class="btn gh" href="${telHref()}">So'rash</a>`:p.vars.length>1?`<button class="btn" data-view="${p.id}">Tanlash</button>`:`<button class="btn${inC?' in':''}" data-add="${p.id}">${ico.cart}${inC?'Savatda ('+inC+')':'Savatga'}</button>`}</article>`;
 }
 function render(){
   const r=list();
   $('#ttl').textContent=view=='fav'?'Sevimlilar':q?`«${q}» bo'yicha qidiruv`:cat=='all'?'Barcha mahsulotlar':cat=='sale'?'Aksiyadagi mahsulotlar':cat;
   $('#cnt').textContent=`Jami ${r.length} ta mahsulot`;
   $('#grid').innerHTML=r.length?r.map(card).join(''):`<div class="empty">${view=='fav'?'Siz hali hech narsani sevimlilarga qo\'shmadingiz.':'Mahsulot topilmadi. Boshqa so\'z bilan qidirib ko\'ring.'}<br><br><button class="btn gh" data-go="all">Barcha mahsulotlar</button></div>`;
-  const n=Object.entries(cart).filter(([id])=>P.some(p=>p.id==id)).reduce((a,[,b])=>a+b,0);
+  const n=items().reduce((a,x)=>a+x.n,0);
   $('#cartN').textContent=n||'';$('#favN').textContent=favs.length||'';
   document.querySelectorAll('[data-phone]').forEach(a=>{a.textContent=PHONE;a.href=telHref()});
   chips();
@@ -235,13 +253,13 @@ setInterval(()=>{const el=$('#slides');if(!el.children.length||document.hidden||
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
 function open(id){$(id).classList.add('on');$('#ov').classList.add('on')}
 function closeAll(){['#drawer','#modal','#ov'].forEach(s=>$(s).classList.remove('on'));if(location.hash.startsWith('#p-'))history.replaceState(null,'',location.pathname+location.search)}
-function items(){return Object.entries(cart).map(([id,n])=>({p:P.find(x=>x.id==id),n})).filter(x=>x.p&&x.p.stock)}
+function items(){return Object.entries(cart).map(([k,n])=>{const c=cline(k);return c&&c.p.stock?{...c,key:k,n}:null}).filter(Boolean)}
 const nasSel=(id,price)=>NAS.length?`<label for="${id}">To'lov turi</label><select id="${id}"><option value="">Naqd yoki karta</option>${NAS.map(t=>`<option value="${t.months}">Nasiya ${t.months} oy — oyiga ${fmt(price*(1+t.percent/100)/t.months)}</option>`).join('')}</select>`:'';
 function drawCart(done){
-  const it=items(),sum=it.reduce((a,x)=>a+x.p.price*x.n,0);
+  const it=items(),sum=it.reduce((a,x)=>a+x.price*x.n,0);
   if(done){$('#dBody').innerHTML=done;$('#dFoot').innerHTML=`<a class="btn" style="width:100%" href="${telHref()}">Qo'ng'iroq: ${esc(PHONE)}</a>`;return}
   if(!it.length){$('#dBody').innerHTML='<div class="empty">Savatchangiz bo\'sh.<br><br><button class="btn" data-close>Katalogga qaytish</button></div>';$('#dFoot').innerHTML='';return}
-  $('#dBody').innerHTML=it.map(({p,n})=>`<div class="row"><img src="${esc(p.thumb)}" alt=""><div><div class="n">${esc(p.name)}</div><div class="qty"><button data-q="${p.id}" data-d="-1" aria-label="Kamaytirish">−</button><span style="min-width:24px;text-align:center">${n}</span><button data-q="${p.id}" data-d="1" aria-label="Ko'paytirish">+</button></div></div><b class="m" style="white-space:nowrap;font-size:14px">${fmt(p.price*n)}</b></div>`).join('')+
+  $('#dBody').innerHTML=it.map(({p,key,title,price,n})=>`<div class="row">${p.thumb?`<img src="${esc(p.thumb)}" alt="">`:tile(p)}<div><div class="n">${esc(title)}</div><div class="qty"><button data-q="${esc(key)}" data-d="-1" aria-label="Kamaytirish">−</button><span style="min-width:24px;text-align:center">${n}</span><button data-q="${esc(key)}" data-d="1" aria-label="Ko'paytirish">+</button></div></div><b class="m" style="white-space:nowrap;font-size:14px">${fmt(price*n)}</b></div>`).join('')+
   `<form class="f" id="of"><label for="oname">Ismingiz</label><input id="oname" required autocomplete="name"><label for="ophone">Telefon raqamingiz</label><input id="ophone" required type="tel" inputmode="tel" placeholder="90 123 45 67" autocomplete="tel"><label for="oaddr">Manzil (ixtiyoriy)</label><textarea id="oaddr" rows="2"></textarea>${nasSel('onas',sum)}<input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"></form>`;
   $('#dFoot').innerHTML=`<div class="tot"><span>Jami</span><span>${fmt(sum)}</span></div><button class="btn" style="width:100%" id="submit">Buyurtma berish</button><p class="fine">Operator qo'ng'iroq qilib, narx va yetkazishni tasdiqlaydi.</p>`;
 }
@@ -256,48 +274,67 @@ async function send(payload,btn){
 }
 function okHtml(){return `<div class="ok"><b>Buyurtmangiz qabul qilindi!</b><br>Operatorimiz tez orada ${'qo\'ng\'iroq'} qiladi. Shoshilinch bo'lsa: <a href="${telHref()}">${esc(PHONE)}</a></div>`}
 function failHtml(txt){return `<div class="ok"><b>Internet bilan muammo bo'ldi.</b> Buyurtmani ${esc(PHONE)} raqamiga qo'ng'iroq qilib ayting yoki matnni nusxalab Telegram'ga yuboring.<pre id="otext">${esc(txt)}</pre><button class="btn" id="cp">Nusxa olish</button></div>`}
+let SEL={},CUR=null;
+function curVar(){const p=CUR;if(!p||!p.vars.length)return null;
+  let i=p.vars.findIndex(v=>p.opts.every(o=>(v.opts[o]||'')===(SEL[o]||'')));return i<0?null:i}
+function pickFirst(p,keep){SEL={};const base=p.vars.findIndex(v=>keep&&Object.entries(keep).every(([k,x])=>v.opts[k]===x));const v=p.vars[base<0?0:base];p.opts.forEach(o=>SEL[o]=v.opts[o]||'')}
+function drawVar(){const p=CUR;if(!p)return;const vi=curVar(),v=vi==null?null:p.vars[vi];
+  const price=v?v.price:p.price,old=v?v.old_price:p.old,d=old>price?Math.round((1-price/old)*100):0;
+  $('#mprice').innerHTML=`${old?`<s>${fmt(old)}</s>`:''}<b style="font-size:28px">${fmt(price)}</b>${d?` <span class="disc" style="position:static">-${d}%</span>`:''}`;
+  if($('#mnas'))$('#mnas').innerHTML=NAS.map(t=>`<div><span>${t.months} oy</span><b>${fmt(price*(1+t.percent/100)/t.months)}</b><small>oyiga</small></div>`).join('');
+  if($('#mopts'))$('#mopts').innerHTML=p.opts.map(o=>{const vals=[...new Set(p.vars.map(x=>x.opts[o]).filter(Boolean))];
+    return `<div class="optg"><span>${esc(o)}</span><div>${vals.map(x=>{const ok=p.vars.some(z=>z.opts[o]===x&&p.opts.every(k=>k===o||!SEL[k]||z.opts[k]===SEL[k]));
+      return `<button type="button" class="opt${SEL[o]===x?' on':''}${ok?'':' na'}" data-opt="${esc(o)}" data-val="${esc(x)}">${esc(x)}</button>`}).join('')}</div></div>`}).join('');
+  const ab=$('#madd');if(ab){ab.disabled=p.vars.length&&vi==null;ab.dataset.add=ckey(p.id,p.vars.length?vi:null);ab.innerHTML=ico.cart+(p.vars.length&&vi==null?'Bu tanlov yo\'q':'Savatga qo\'shish')}
+  const qb=$('#qbtn');if(qb)qb.dataset.vi=vi==null?'':vi;
+}
 function viewP(id){
-  const p=P.find(x=>x.id==id);if(!p)return;
+  const p=P.find(x=>x.id==id);if(!p)return;CUR=p;if(p.vars.length)pickFirst(p);
   history.replaceState(null,'','#p-'+p.id);track(p.id,'view');
   const g=p.imgs.length>1?`<div class="thumbs">${p.imgs.map((s,i)=>`<button data-img="${esc(s)}" aria-label="${i+1}-rasm"><img src="${esc(s)}" alt=""></button>`).join('')}</div>`:'';
-  $('#mbox').innerHTML=`<button class="x" data-close aria-label="Yopish">×</button><div><img id="mimg" src="${esc(p.imgs[0]||'')}" alt="">${g}</div><div><div class="ct" style="margin:0">${esc(p.cat)}${p.brand?' · '+esc(p.brand):''}</div><h3>${esc(p.name)}</h3>
-  <div class="pr" style="margin:0 0 10px">${p.old?`<s>${fmt(p.old)}</s>`:''}<b style="font-size:28px">${fmt(p.price)}</b>${p.d?` <span class="disc" style="position:static">-${p.d}%</span>`:''}</div>
-  ${p.stock?'<p class="instock">● Omborda bor</p>':'<p class="instock no">● Hozir tugagan — keltirilishini so\'rang</p>'}
-  ${NAS.length?`<div class="nasbox">${NAS.map(t=>`<div><span>${t.months} oy</span><b>${fmt(monthly(p,t))}</b><small>oyiga</small></div>`).join('')}</div>`:''}
+  $('#mbox').innerHTML=`<button class="x" data-close aria-label="Yopish">×</button><div>${pic(p,true)}${g}</div><div><div class="ct" style="margin:0">${esc(p.cat)}${p.brand?' · '+esc(p.brand):''}</div><h3>${esc(p.name)}</h3>
+  <div class="pr" id="mprice" style="margin:0 0 10px"></div>
+  ${p.stock?'<p class="instock">● Buyurtma qabul qilinadi</p>':'<p class="instock no">● Hozir tugagan — keltirilishini so\'rang</p>'}
+  ${p.vars.length?'<div id="mopts" class="opts"></div>':''}
+  ${NAS.length?'<div class="nasbox" id="mnas"></div>':''}
   ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
   ${p.specs.length?`<table class="specs">${p.specs.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>`:''}
   ${p.video?`<p><a href="${esc(p.video)}" target="_blank" rel="noopener">▶ Videoni ko'rish</a></p>`:''}
-  <div style="display:grid;gap:8px;margin-top:14px">${p.stock?`<button class="btn" data-add="${p.id}">${ico.cart}Savatga qo'shish</button>
+  <div style="display:grid;gap:8px;margin-top:14px">${p.stock?`<button class="btn" id="madd" data-add="${p.id}">${ico.cart}Savatga qo'shish</button>
   <form class="f quick" id="qf"><b>Tez buyurtma</b><input id="qphone" type="tel" inputmode="tel" placeholder="Telefon: 90 123 45 67" required aria-label="Telefon raqam"><input id="qname" placeholder="Ismingiz" autocomplete="name" aria-label="Ism"><button class="btn gh" id="qbtn" data-quick="${p.id}" type="button">Qo'ng'iroq kutaman</button></form>`:''}
   <div style="display:flex;gap:8px"><a class="btn gh" style="flex:1" href="${telHref()}">Qo'ng'iroq</a><button class="btn gh" style="flex:1" data-share="${p.id}">Havolani nusxalash</button></div></div></div>`;
-  open('#modal');
+  drawVar();open('#modal');
 }
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-go],[data-add],[data-fav],[data-view],[data-close],[data-q],[data-dot],[data-open],[data-img],[data-share],[data-quick],#cartBtn,#favBtn,#catBtn,#submit,#cp,#ov');if(!t)return;
+  const t=e.target.closest('[data-opt],[data-go],[data-add],[data-fav],[data-view],[data-close],[data-q],[data-dot],[data-open],[data-img],[data-share],[data-quick],#cartBtn,#favBtn,#catBtn,#submit,#cp,#ov');if(!t)return;
   const d=t.dataset;
+  if(d.opt){const o=d.opt,val=d.val;const keep={...SEL,[o]:val};SEL[o]=val;if(curVar()==null){const z=CUR.vars.find(v=>v.opts[o]===val);if(z)CUR.opts.forEach(k=>SEL[k]=z.opts[k]||'')}drawVar();return}
   if(d.go){e.preventDefault();cat=d.go;view='all';q='';$('#q').value='';closeAll();render();$('#katalog').scrollIntoView({behavior:'smooth'})}
-  else if(d.add){cart[d.add]=(cart[d.add]||0)+1;save('os_cart',cart);track(+d.add,'cart');render();toast('Savatga qo\'shildi');if($('#drawer').classList.contains('on'))drawCart()}
+  else if(d.add){const pp=P.find(x=>x.id==String(d.add).split(':')[0]);if(pp&&pp.vars.length>1&&!String(d.add).includes(':')){viewP(pp.id);return}
+    const k=pp&&pp.vars.length===1&&!String(d.add).includes(':')?ckey(pp.id,0):d.add;
+    cart[k]=(cart[k]||0)+1;save('os_cart',cart);track(+String(k).split(':')[0],'cart');render();toast('Savatga qo\'shildi');if($('#drawer').classList.contains('on'))drawCart()}
   else if(d.fav){const id=+d.fav;favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];save('os_fav',favs);render();toast(favs.includes(id)?'Sevimlilarga qo\'shildi':'Sevimlilardan olindi')}
   else if(d.view)viewP(+d.view);
   else if(d.img)$('#mimg').src=d.img;
   else if(d.share){const u=location.origin+location.pathname+'#p-'+d.share;navigator.clipboard.writeText(u).then(()=>toast('Havola nusxalandi'),()=>toast(u))}
   else if(d.q){cart[d.q]=(cart[d.q]||0)+(+d.d);if(cart[d.q]<=0)delete cart[d.q];save('os_cart',cart);render();drawCart()}
   else if(d.dot){const el=$('#slides');el.scrollTo({left:d.dot*el.clientWidth,behavior:'smooth'})}
-  else if(d.quick){const p=P.find(x=>x.id==d.quick),r=await send({quick:true,name:$('#qname').value,phone:$('#qphone').value,items:[{id:p.id,qty:1}]},t);
-    if(r=='ok'){$('#qf').innerHTML=okHtml()}else if(r=='fail'){$('#qf').innerHTML=failHtml(`${p.name} — ${fmt(p.price)}\nTelefon: ${$('#qphone').value}`)}}
+  else if(d.quick){const p=P.find(x=>x.id==d.quick),vi=d.vi===''||d.vi==null?null:+d.vi,c=cline(ckey(p.id,p.vars.length?(vi??0):null));
+    const r=await send({quick:true,name:$('#qname').value,phone:$('#qphone').value,items:[{id:p.id,v:c&&c.vi,qty:1}]},t);
+    if(r=='ok'){$('#qf').innerHTML=okHtml()}else if(r=='fail'){$('#qf').innerHTML=failHtml(`${c?c.title:p.name} — ${fmt(c?c.price:p.price)}\nTelefon: ${$('#qphone').value}`)}}
   else if(t.id=='cartBtn'||d.open=='cart'){e.preventDefault();drawCart();open('#drawer')}
   else if(t.id=='favBtn'||d.open=='fav'){e.preventDefault();view=view=='fav'?'all':'fav';cat='all';render();$('#katalog').scrollIntoView({behavior:'smooth'})}
   else if(t.id=='catBtn'){$('#katalog').scrollIntoView({behavior:'smooth'})}
   else if(t.id=='submit'){const f=$('#of');if(!f.reportValidity())return;const it=items();
-    const pay={name:$('#oname').value,phone:$('#ophone').value,address:$('#oaddr').value,website:f.website.value,nasiya_months:$('#onas')?$('#onas').value:'',items:it.map(x=>({id:x.p.id,qty:x.n}))};
+    const pay={name:$('#oname').value,phone:$('#ophone').value,address:$('#oaddr').value,website:f.website.value,nasiya_months:$('#onas')?$('#onas').value:'',items:it.map(x=>({id:x.p.id,v:x.vi,qty:x.n}))};
     const r=await send(pay,t);if(!r)return;
     if(r=='ok'){cart={};save('os_cart',cart);render();drawCart(okHtml())}
-    else drawCart(failHtml(`Buyurtma — OSON SKLAD\nIsm: ${pay.name}\nTelefon: ${pay.phone}\nManzil: ${pay.address||'—'}\n\n`+it.map(({p,n},i)=>`${i+1}. ${p.name} × ${n} = ${fmt(p.price*n)}`).join('\n')+`\n\nJami: ${fmt(it.reduce((a,x)=>a+x.p.price*x.n,0))}`))}
+    else drawCart(failHtml(`Buyurtma — OSON SKLAD\nIsm: ${pay.name}\nTelefon: ${pay.phone}\nManzil: ${pay.address||'—'}\n\n`+it.map(({title,price,n},i)=>`${i+1}. ${title} × ${n} = ${fmt(price*n)}`).join('\n')+`\n\nJami: ${fmt(it.reduce((a,x)=>a+x.price*x.n,0))}`))}
   else if(t.id=='cp'){navigator.clipboard.writeText($('#otext').textContent).then(()=>toast('Nusxa olindi'),()=>toast('Matnni qo\'lda belgilab nusxa oling'))}
   else if(d.close!==undefined||t.id=='ov')closeAll();
 });
 $('#sf').addEventListener('submit',e=>{e.preventDefault();q=$('#q').value.trim().toLowerCase();cat='all';view='all';render();$('#katalog').scrollIntoView({behavior:'smooth'})});
-$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();if(q){cat='all';view='all'}render()});
 $('#sort').addEventListener('change',render);
 document.addEventListener('keydown',e=>{if(e.key=='Escape')closeAll()});
 function fromHash(){const m=location.hash.match(/^#p-(\d+)$/);if(m)viewP(+m[1])}
